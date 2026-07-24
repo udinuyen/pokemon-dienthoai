@@ -19,18 +19,12 @@ const PokemonList = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [user, setUser] = useState(null);
-  const [isDark, setIsDark] = useState(false);
   const [searchText, setSearchText] = useState('');
 
-  const filteredPokemon = pokemonList.filter(pokemon =>
-  pokemon.name.toLowerCase().includes(searchText.toLowerCase())
-);
+  const filteredPokemon = pokemonList.filter((pokemon) =>
+    pokemon.name.toLowerCase().includes(searchText.toLowerCase())
+  );
 
-  const toggleDarkMode = () => {
-  setIsDark(!isDark);
-};
-
-  // Load user + fetch pokemon
   useEffect(() => {
     loadUser();
     fetchPokemon();
@@ -41,7 +35,7 @@ const PokemonList = () => {
       const userData = await AsyncStorage.getItem('user');
       if (userData) setUser(JSON.parse(userData));
     } catch (e) {
-      console.log("Lỗi load user", e);
+      console.log('Lỗi load user', e);
     }
   };
 
@@ -57,8 +51,10 @@ const PokemonList = () => {
         return {
           id: details.id,
           name: pokemon.name,
-          image: details.sprites.front_default || details.sprites.other['official-artwork'].front_default,
-          types: details.types.map(t => t.type.name),
+          image:
+            details.sprites.front_default ||
+            details.sprites.other['official-artwork'].front_default,
+          types: details.types.map((t) => t.type.name),
         };
       });
 
@@ -72,49 +68,59 @@ const PokemonList = () => {
     }
   };
 
- const handleLoginPress = () => {
-  if (user) {
-    Alert.alert(
-      "Tài khoản",
-      `Đã đăng nhập: ${user.name}`,
-      [
-        { 
-          text: "Đăng xuất", 
+  const handleLoginPress = () => {
+    if (user) {
+      Alert.alert('Tài khoản', `Đã đăng nhập: ${user.name}`, [
+        {
+          text: 'Đăng xuất',
           onPress: async () => {
             await AsyncStorage.removeItem('user');
             setUser(null);
-            Alert.alert("Đã đăng xuất");
+            Alert.alert('Đã đăng xuất');
           },
-          style: "destructive"
+          style: 'destructive',
         },
-        { 
-          text: "Hủy", 
-          style: "cancel" 
-        }
-      ]
-    );
-  } else {
-    router.push('/login');
-  }
-};
+        { text: 'Hủy', style: 'cancel' },
+      ]);
+    } else {
+      router.push('/login');
+    }
+  };
 
   const renderPokemon = ({ item }) => (
-    <TouchableOpacity 
+    <TouchableOpacity
       style={styles.card}
-      onPress={() => router.push({
-        pathname: '/pokemon/[id]',
-        params: {
-          id: item.id,
-          name: item.name,
-          image: item.image,
-          types: item.types.join(','),
-        },
-      })}
+      onPress={() =>
+        router.push({
+          pathname: '/pokemon/[id]',
+          params: {
+            id: item.id,
+            name: item.name,
+            image: item.image,
+            types: item.types.join(','),
+          },
+        })
+      }
       onLongPress={() => {
-        Alert.alert(item.name.toUpperCase(), "Chọn hành động", [
-          { text: "Xem chi tiết", onPress: () => router.push({ pathname: '/pokemon/[id]', params: { id: item.id, name: item.name, image: item.image, types: item.types.join(',') } }) },
-          { text: "Thêm vào yêu thích ❤️", onPress: () => console.log("Đã thêm", item.name) },
-          { text: "Hủy", style: "cancel" }
+        Alert.alert(item.name.toUpperCase(), 'Chọn hành động', [
+          {
+            text: 'Xem chi tiết',
+            onPress: () =>
+              router.push({
+                pathname: '/pokemon/[id]',
+                params: {
+                  id: item.id,
+                  name: item.name,
+                  image: item.image,
+                  types: item.types.join(','),
+                },
+              }),
+          },
+          {
+            text: 'Thêm vào yêu thích ❤️',
+            onPress: () => console.log('Đã thêm', item.name),
+          },
+          { text: 'Hủy', style: 'cancel' },
         ]);
       }}
       delayLongPress={500}
@@ -142,121 +148,107 @@ const PokemonList = () => {
     );
   }
 
-return (
-  <View style={styles.container}>
-    {/* Header */}
-    <View style={styles.headerContainer}>
-      <Text style={styles.header}>Pokémon Gallery</Text>
-      
-      <TouchableOpacity style={[styles.loginButton, { backgroundColor: user ? '#34A853' : '#DB4437' }]} onPress={handleLoginPress}>
-        <Text style={styles.loginText}>
-          {user ? `👤 ${user.name}` : '👤 Đăng nhập'}
-        </Text>
-      </TouchableOpacity>
-      <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-    
-    {/* Nút Chat - Chỉ hiện khi đã login */}
-    {user && (
-      <TouchableOpacity 
-        style={styles.chatButton}
-        onPress={() => router.push('/chat')}
-      >
-        <Text style={styles.chatButtonText}>💬</Text>
-      </TouchableOpacity>
-    )}
+  return (
+    <View style={styles.container}>
+      {/* ===== PHẦN TRÊN: Tiêu đề + Search ===== */}
+      <View style={styles.topSection}>
+        <Text style={styles.header}>Pokémon Gallery</Text>
 
-    {/* Nút Đăng nhập / User */}
-    <TouchableOpacity 
-      style={[styles.loginButton, { backgroundColor: user ? '#34A853' : '#DB4437' }]}
-      onPress={handleLoginPress}
-    >
-      <Text style={styles.loginText}>
-        {user ? `👤 ${user.name}` : '👤 Đăng nhập'}
-      </Text>
-    </TouchableOpacity>
-  </View>
-      {/* Nút Quiz Game */}
-    <TouchableOpacity 
-      style={[styles.loginButton, { backgroundColor: '#FFCB05' }]}
-      onPress={() => router.push('/quiz')}
-    >
-      <Text style={[styles.loginText, { color: '#000' }]}>🎮 Quiz</Text>
-    </TouchableOpacity>
-    </View>
+        <View style={styles.searchBox}>
+          <Text style={styles.searchIcon}>🔍</Text>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Tìm Pokémon..."
+            value={searchText}
+            onChangeText={setSearchText}
+            placeholderTextColor="#999"
+          />
+        </View>
+      </View>
 
-    {/* Search Bar */}
-    <View style={styles.searchContainer}>
-      <TextInput
-        style={styles.searchInput}
-        placeholder="🔍 Tìm Pokémon..."
-        value={searchText}
-        onChangeText={setSearchText}
-        placeholderTextColor="#999"
+      {/* ===== DANH SÁCH POKÉMON ===== */}
+      <FlatList
+        data={filteredPokemon}
+        renderItem={renderPokemon}
+        keyExtractor={(item) => item.id.toString()}
+        numColumns={2}
+        contentContainerStyle={styles.list}
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={() => (
+          <Text style={styles.emptyText}>Không tìm thấy Pokémon nào 😢</Text>
+        )}
       />
+
+      {/* ===== THANH CÔNG CỤ DƯỚI (kiểu Telegram) ===== */}
+      <View style={styles.bottomToolbar}>
+        {user && (
+          <TouchableOpacity style={styles.toolItem} onPress={() => router.push('/chat')}>
+            <Text style={styles.toolIcon}>💬</Text>
+            <Text style={styles.toolLabel}>Chat</Text>
+          </TouchableOpacity>
+        )}
+
+        <TouchableOpacity style={styles.toolItem} onPress={() => router.push('/quiz')}>
+          <Text style={styles.toolIcon}>🎮</Text>
+          <Text style={styles.toolLabel}>Quiz</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.toolItem} onPress={() => router.push('/settings')}>
+          <Text style={styles.toolIcon}>⚙️</Text>
+          <Text style={styles.toolLabel}>Cài đặt</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.toolItem} onPress={handleLoginPress}>
+          <Text style={styles.toolIcon}>{user ? '👤' : '🔑'}</Text>
+          <Text style={styles.toolLabel}>{user ? user.name : 'Đăng nhập'}</Text>
+        </TouchableOpacity>
+      </View>
     </View>
-
-    {/* Danh sách */}
-    <FlatList
-      data={filteredPokemon}           // ← Dùng danh sách đã lọc
-      renderItem={renderPokemon}
-      keyExtractor={(item) => item.id.toString()}
-      numColumns={2}
-      contentContainerStyle={styles.list}
-      showsVerticalScrollIndicator={false}
-      ListEmptyComponent={() => (
-        <Text style={styles.emptyText}>Không tìm thấy Pokémon nào 😢</Text>
-      )}
-    />
-
-    {/* Bottom Bar (nếu có) */}
-  </View>
-);
+  );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#f8f8f8' },
-  headerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
+  container: {
+    flex: 1,
+    backgroundColor: '#f8f8f8',
+  },
+
+  // Phần trên
+  topSection: {
+    paddingHorizontal: 16,
     paddingTop: 50,
-    paddingBottom: 15,
+    paddingBottom: 12,
+    backgroundColor: '#fff',
   },
   header: {
-    fontSize: 28,
+    fontSize: 22,
     fontWeight: 'bold',
     color: '#3B4CCA',
+    marginBottom: 12,
   },
-  loginButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+  searchBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f0f2f5',
     borderRadius: 20,
+    paddingHorizontal: 12,
+    height: 40,
   },
-  loginText: {
-    color: 'white',
-    fontWeight: 'bold',
+  searchIcon: {
     fontSize: 16,
+    marginRight: 8,
   },
-  list: { paddingHorizontal: 10, paddingBottom: 20 },
-  bottomBar: {
-  flexDirection: 'row',
-  justifyContent: 'space-around',
-  paddingVertical: 12,
-  borderTopWidth: 1,
-  borderTopColor: '#ddd',
-  position: 'absolute',
-  bottom: 0,
-  left: 0,
-  right: 0,
-},
-tabItem: {
-  alignItems: 'center',
-},
-tabText: {
-  fontSize: 16,
-  fontWeight: '600',
-},
+  searchInput: {
+    flex: 1,
+    fontSize: 15,
+    paddingVertical: 0,
+  },
+
+  // Danh sách
+  list: {
+    paddingHorizontal: 10,
+    paddingBottom: 100, // để không bị che bởi bottom toolbar
+  },
   card: {
     flex: 1,
     margin: 8,
@@ -270,41 +262,74 @@ tabText: {
     shadowRadius: 8,
     elevation: 4,
   },
-  image: { width: 120, height: 120, marginBottom: 10 },
-  searchContainer: {
-  paddingHorizontal: 20,
-  paddingVertical: 10,
-},
-searchInput: {
-  backgroundColor: '#fff',
-  padding: 12,
-  borderRadius: 25,
-  fontSize: 16,
-  borderWidth: 1,
-  borderColor: '#ddd',
-},
-emptyText: {
-  textAlign: 'center',
-  marginTop: 50,
-  fontSize: 18,
-  color: '#999',
-},
-chatButton: {
-  backgroundColor: '#3B4CCA',
-  width: 42,
-  height: 42,
-  borderRadius: 21,
-  justifyContent: 'center',
-  alignItems: 'center',
-},
-chatButtonText: {
-  fontSize: 20,
-},
-  name: { fontSize: 16, fontWeight: 'bold', color: '#333', textAlign: 'center' },
-  id: { fontSize: 14, color: '#666', marginTop: 4 },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  loadingText: { marginTop: 15, fontSize: 16, color: '#666' },
-  error: { color: 'red', fontSize: 16 },
+  image: {
+    width: 120,
+    height: 120,
+    marginBottom: 10,
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#333',
+    textAlign: 'center',
+  },
+  id: {
+    fontSize: 14,
+    color: '#666',
+    marginTop: 4,
+  },
+  emptyText: {
+    textAlign: 'center',
+    marginTop: 50,
+    fontSize: 18,
+    color: '#999',
+  },
+
+  // Bottom Toolbar
+  bottomToolbar: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    paddingVertical: 8,
+    paddingBottom: 22,
+    borderTopWidth: 1,
+    borderTopColor: '#e0e0e0',
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+  },
+  toolItem: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+  },
+  toolIcon: {
+    fontSize: 22,
+    marginBottom: 2,
+  },
+  toolLabel: {
+    fontSize: 11,
+    color: '#555',
+    fontWeight: '500',
+  },
+
+  // Loading & Error
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  loadingText: {
+    marginTop: 15,
+    fontSize: 16,
+    color: '#666',
+  },
+  error: {
+    color: 'red',
+    fontSize: 16,
+  },
 });
 
 export default PokemonList;
